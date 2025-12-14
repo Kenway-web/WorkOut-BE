@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workoutapp-backend
+  labels:
+    app: workoutapp-backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: workoutapp-backend
+  template:
+    metadata:
+      labels:
+        app: workoutapp-backend
+    spec:
+      containers:
+      - name: workoutapp-backend
+        image: workoutapp-backend:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SPRING_PROFILES_ACTIVE
+          value: "prod"
+        - name: DATABASE_URL
+          valueFrom:
+            configMapKeyRef:
+              name: workoutapp-config
+              key: database.url
+        - name: DATABASE_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: workoutapp-secrets
+              key: database.username
+        - name: DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: workoutapp-secrets
+              key: database.password
+        - name: REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: workoutapp-config
+              key: redis.host
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: workoutapp-secrets
+              key: jwt.secret
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 5
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "1Gi"
+            cpu: "1000m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: workoutapp-backend-service
+spec:
+  selector:
+    app: workoutapp-backend
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8080
+  type: LoadBalancer
+
+

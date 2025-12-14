@@ -1,0 +1,16 @@
+target/
+.git/
+.gitignore
+.mvn/
+mvnw
+mvnw.cmd
+*.iml
+.idea/
+.vscode/
+*.log
+README.md
+k8s/
+docker-compose.yml
+.DS_Store
+
+
